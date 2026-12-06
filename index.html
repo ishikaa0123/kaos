@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAOS — Daily Tasks &amp; Expenses</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <div class="brand-text">
+          <h1>KAOS</h1>
+          <p id="current-date-label" class="date-label"></p>
+        </div>
+      </div>
+
+      <nav class="view-switcher" aria-label="Workspace view">
+        <button
+          type="button"
+          class="view-btn view-btn--split"
+          data-view="split"
+          aria-pressed="false"
+        >
+          Split
+        </button>
+        <button
+          type="button"
+          class="view-btn"
+          data-view="tasks"
+          aria-pressed="false"
+        >
+          Tasks
+        </button>
+        <button
+          type="button"
+          class="view-btn"
+          data-view="expenses"
+          aria-pressed="false"
+        >
+          Expenses
+        </button>
+      </nav>
+    </header>
+
+    <main id="workspace" class="workspace" data-active-view="split">
+      <!-- Tasks Panel -->
+      <section id="tasks-panel" class="panel panel--tasks" aria-labelledby="tasks-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="tasks-heading">Tasks</h2>
+            <p id="tasks-summary" class="panel-subtitle">0 active</p>
+          </div>
+          <button
+            type="button"
+            id="clear-completed-btn"
+            class="ghost-btn"
+            hidden
+          >
+            Clear completed
+          </button>
+        </div>
+
+        <form id="task-form" class="quick-form" autocomplete="off">
+          <div class="task-input-row">
+            <label for="task-input" class="sr-only">Add a task</label>
+            <input
+              id="task-input"
+              name="title"
+              type="text"
+              placeholder="What needs your focus?"
+              maxlength="140"
+              required
+            />
+            <button type="submit" class="primary-btn">Add</button>
+          </div>
+
+          <div class="quick-options" role="group" aria-label="Focus label">
+            <span class="options-label">Focus</span>
+            <div class="pill-group" id="task-focus-group">
+              <button type="button" class="pill-btn is-selected" data-focus="Now" aria-pressed="true">Now</button>
+              <button type="button" class="pill-btn" data-focus="Today" aria-pressed="false">Today</button>
+              <button type="button" class="pill-btn" data-focus="Later" aria-pressed="false">Later</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter tasks">
+          <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">
+            All <span class="count-badge" data-count="all">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="active" role="tab" aria-selected="false">
+            Active <span class="count-badge" data-count="active">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="completed" role="tab" aria-selected="false">
+            Completed <span class="count-badge" data-count="completed">0</span>
+          </button>
+        </div>
+
+        <ul id="task-list" class="item-list" aria-live="polite"></ul>
+
+        <p id="tasks-empty" class="empty-state" hidden>
+          No tasks here yet. Add one above to get moving.
+        </p>
+      </section>
+
+      <!-- Expenses Panel -->
+      <section id="expenses-panel" class="panel panel--expenses" aria-labelledby="expenses-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="expenses-heading">Expenses</h2>
+            <p class="panel-subtitle">Quick daily log</p>
+          </div>
+          <button
+            type="button"
+            id="clear-expenses-btn"
+            class="ghost-btn ghost-btn--danger"
+            hidden
+          >
+            Clear all
+          </button>
+        </div>
+
+        <div class="summary-grid" aria-label="Spending summary">
+          <div class="summary-card">
+            <span class="summary-label">Today's Spend</span>
+            <strong id="today-total" class="summary-value">₹0</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Monthly Total</span>
+            <strong id="month-total" class="summary-value">₹0</strong>
+          </div>
+        </div>
+
+        <form id="expense-form" class="quick-form" autocomplete="off">
+          <div class="expense-primary-row">
+            <div class="amount-field">
+              <label for="expense-amount" class="sr-only">Amount in Rupees</label>
+              <span class="currency-prefix" aria-hidden="true">₹</span>
+              <input
+                id="expense-amount"
+                name="amount"
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                required
+              />
+            </div>
+
+            <div class="date-field">
+              <label for="expense-date" class="sr-only">Date</label>
+              <input id="expense-date" name="date" type="date" required />
+            </div>
+
+            <button type="submit" class="primary-btn">Log</button>
+          </div>
+
+          <div class="expense-secondary-row">
+            <label for="expense-note" class="sr-only">Note</label>
+            <input
+              id="expense-note"
+              name="note"
+              type="text"
+              placeholder="Note (e.g., Coffee, Metro, Electricity)"
+              maxlength="120"
+            />
+          </div>
+
+          <div class="quick-options" role="group" aria-label="Expense category">
+            <span class="options-label">Category</span>
+            <div class="pill-group" id="expense-category-group">
+              <button type="button" class="pill-btn is-selected" data-category="Food" aria-pressed="true">Food</button>
+              <button type="button" class="pill-btn" data-category="Travel" aria-pressed="false">Travel</button>
+              <button type="button" class="pill-btn" data-category="Bills" aria-pressed="false">Bills</button>
+              <button type="button" class="pill-btn" data-category="Misc" aria-pressed="false">Misc</button>
+            </div>
+          </div>
+        </form>
+
+        <ul id="expense-list" class="item-list" aria-live="polite"></ul>
+
+        <p id="expenses-empty" class="empty-state" hidden>
+          No expenses logged yet. Enter an amount above to track your spending.
+        </p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
